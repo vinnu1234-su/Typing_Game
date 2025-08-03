@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Typing Speed Game</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen px-4">
+
+  <!-- Splash Screen -->
+  <div id="splash-screen" class="absolute inset-0 bg-gray-900 flex items-center justify-center text-center z-50">
+    <h1 class="text-4xl md:text-5xl font-bold text-yellow-400 animate-pulse">Typing Speed Game 🖋️</h1>
+  </div>
+
+  <!-- Game Container (Hidden Initially) -->
+  <div id="game-container" class="text-center space-y-6 max-w-md w-full hidden">
+    <h1 class="text-3xl md:text-4xl font-bold">🖋️ Typing Speed Game</h1>
+
+    <div class="text-xl">
+      <span class="text-green-400">Word:</span> 
+      <span id="word" class="font-mono text-yellow-400"></span>
+    </div>
+
+    <input id="input" type="text" placeholder="Type here..." 
+      class="p-3 rounded text-black w-full max-w-xs mx-auto text-center focus:outline-none focus:ring-2 focus:ring-blue-500" 
+      autofocus />
+
+    <div class="space-y-1 text-lg">
+      <div>⏳ Time Left: <span id="time">5</span>s</div>
+      <div>🎯 Score: <span id="score">0</span></div>
+      <div>🥇 High Score: <span id="high-score">0</span></div>
+    </div>
+
+    <button onclick="startGame()" id="start-btn"
+      class="mt-4 px-6 py-2 bg-blue-600 rounded hover:bg-blue-700 text-white font-medium">
+      Start Game
+    </button>
+
+    <div id="game-over" class="hidden text-red-400 font-bold text-xl mt-4">
+      <p>Game Over! 🎮</p>
+      <p>Your final score is <span id="final-score">0</span> 🏁</p>
+      <button onclick="startGame()" 
+        class="mt-4 px-4 py-2 bg-red-600 rounded hover:bg-red-700 text-white font-medium">
+        🔁 Restart Game
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const words = [
+      "developer", "javascript", "keyboard", "speed", "challenge", "react", "mysql", "program", "debug", "browser",
+      "algorithm", "object", "function", "html", "style", "session", "cookie", "memory", "network", "upload",
+      "frontend", "backend", "framework", "component", "database", "server", "client", "responsive", "variable",
+      "execution", "terminal", "github", "console", "array", "loop", "condition", "camelcase", "syntax", "tag"
+    ];
+
+    let currentWord = "";
+    let score = 0;
+    let time = 5;
+    let timer;
+    let isPlaying = false;
+
+    const wordDisplay = document.getElementById("word");
+    const input = document.getElementById("input");
+    const timeDisplay = document.getElementById("time");
+    const scoreDisplay = document.getElementById("score");
+    const highScoreDisplay = document.getElementById("high-score");
+    const gameOverDisplay = document.getElementById("game-over");
+    const finalScoreDisplay = document.getElementById("final-score");
+
+    // Splash logic: show for 3s then show game
+    window.onload = function () {
+      const splash = document.getElementById("splash-screen");
+      const game = document.getElementById("game-container");
+      setTimeout(() => {
+        splash.style.display = "none";
+        game.classList.remove("hidden");
+        input.focus();
+      }, 3000);
+    }
+
+    function getRandomWord() {
+      return words[Math.floor(Math.random() * words.length)];
+    }
+
+    function startGame() {
+      score = 0;
+      time = 5;
+      isPlaying = true;
+      gameOverDisplay.classList.add("hidden");
+      scoreDisplay.textContent = score;
+      timeDisplay.textContent = time;
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+      updateWord();
+
+      // Load high score
+      highScoreDisplay.textContent = localStorage.getItem("highScore") || 0;
+
+      // Start timer
+      if (timer) clearInterval(timer);
+      timer = setInterval(updateTime, 1000);
+    }
+
+    function updateWord() {
+      currentWord = getRandomWord();
+      wordDisplay.textContent = currentWord;
+    }
+
+    function updateTime() {
+      if (time > 0) {
+        time--;
+      } else {
+        endGame();
+      }
+      timeDisplay.textContent = time;
+    }
+
+    input.addEventListener("input", () => {
+      if (input.value.trim().toLowerCase() === currentWord.toLowerCase()) {
+        score++;
+        time = 5;
+        scoreDisplay.textContent = score;
+        input.value = "";
+        updateWord();
+      }
+    });
+
+    function endGame() {
+      isPlaying = false;
+      clearInterval(timer);
+      wordDisplay.textContent = "";
+      input.disabled = true;
+      finalScoreDisplay.textContent = score;
+
+      // Update high score
+      const oldHigh = parseInt(localStorage.getItem("highScore") || "0");
+      if (score > oldHigh) {
+        localStorage.setItem("highScore", score);
+        highScoreDisplay.textContent = score;
+      }
+
+      gameOverDisplay.classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
